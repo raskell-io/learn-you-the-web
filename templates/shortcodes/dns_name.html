@@ -1,0 +1,20 @@
+<figure class="dns-name">
+    <img src="{{ get_url(path='assets/spots/whats-in-a-name-name-tree.png') | safe }}" alt="The tanuki reads a map while dangling from a branch." width="440" height="302" loading="lazy" decoding="async">
+    <figcaption>
+        <fieldset>
+            <legend>Start at the final dot and choose a label.</legend>
+            <div class="dns-name__labels">
+                <label><input type="radio" name="dns-label" value="www" aria-label="www, host label" aria-describedby="dns-www"><span>www.</span></label>
+                <label><input type="radio" name="dns-label" value="domain" aria-label="example, domain under com" aria-describedby="dns-domain"><span>example.</span></label>
+                <label><input type="radio" name="dns-label" value="tld" aria-label="com, top-level domain" aria-describedby="dns-tld"><span>com</span></label>
+                <label><input type="radio" name="dns-label" value="root" aria-label="Final dot, DNS root" aria-describedby="dns-root" checked><span>.</span></label>
+            </div>
+        </fieldset>
+        <dl>
+            <div data-label="root"><dt>The root <code>.</code></dt><dd id="dns-root">On a fresh lookup, a root server points the resolver to the servers for <code>.com</code>.</dd></div>
+            <div data-label="tld"><dt>The top-level domain <code>com.</code></dt><dd id="dns-tld">A <code>.com</code> server points the resolver to the nameservers responsible for <code>example.com</code>.</dd></div>
+            <div data-label="domain"><dt>The domain <code>example.com.</code></dt><dd id="dns-domain">The resolver has reached the nameservers that hold this domain’s records. It asks one about the full name.</dd></div>
+            <div data-label="www"><dt>The host <code>www.example.com.</code></dt><dd id="dns-www">Here <code>www</code> names the host. Its record can give the resolver an address or point it to another name.</dd></div>
+        </dl>
+    </figcaption>
+</figure>

@@ -13,10 +13,15 @@ You've read HTTP. Now you're going to write it, by hand, to a real server on the
 The tool is `nc` (netcat), which opens a connection to a port and then gets out of the way: whatever you type goes down the wire, and whatever comes back gets printed. It doesn't know anything about HTTP. That part is your job.
 
 {% try() %}
-Run this, then type the three lines below it exactly, pressing Enter after each. The last line is empty: press Enter a second time.
+Open a connection:
 
-```console
-$ nc example.com 80
+```sh
+nc example.com 80
+```
+
+Type these three lines into the open connection. Press Enter twice after the last line to send the empty line that ends the request.
+
+```http
 GET / HTTP/1.1
 Host: example.com
 Connection: close
@@ -45,6 +50,8 @@ alt-svc: h3=":443"; ma=86400
 0
 ```
 
+{{ spot(src="assets/spots/speaking-clearly-typewriter.png", alt="The tanuki types a GET request with one paw on a manual typewriter.", side="right", width=184) }}
+
 You spoke HTTP to a machine you've never met, and it understood you. Apart from the connection `nc` opened, nothing was sent that you didn't type. Those three lines were the whole request.
 
 Two odd things in the answer. `Transfer-Encoding: chunked` means the server is sending the body in pieces, each one preceded by its size in hexadecimal: `241` is 577 bytes, which is exactly the size of the page, and the `0` at the end means "no more chunks". And `Connection: close` is the server agreeing to your request to hang up afterwards. Without it, HTTP/1.1 keeps the connection open in case you want something else, and `nc` would sit there with you until the server got bored.
@@ -55,8 +62,11 @@ HTTP's rulebook says every line ends with two invisible characters: a carriage r
 
 To send the proper endings, give `nc` a flag (`-c` on macOS, `-C` on most Linux versions), or write the whole request with `printf`, which turns `\r\n` into the real characters:
 
+```sh
+(printf 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n'; sleep 2) | nc example.com 80
+```
+
 ```console
-$ (printf 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n'; sleep 2) | nc example.com 80
 HTTP/1.1 200 OK
 ...
 ```
@@ -67,8 +77,11 @@ The `sleep 2` is there because some versions of `nc` hang up the moment their in
 
 Since you're the one typing, you can also get it wrong on purpose. Drop the `Host` line:
 
+```sh
+(printf 'GET / HTTP/1.1\r\nConnection: close\r\n\r\n'; sleep 2) | nc example.com 80
+```
+
 ```console
-$ (printf 'GET / HTTP/1.1\r\nConnection: close\r\n\r\n'; sleep 2) | nc example.com 80
 HTTP/1.1 400 Bad Request
 Server: cloudflare
 ...
@@ -76,10 +89,13 @@ Server: cloudflare
 
 `400` means "I couldn't make sense of that", and here the server is right: HTTP/1.1 makes `Host` mandatory, because the machine answering for `example.com` answers for an enormous number of other names too. Without `Host`, it has no idea which site you're knocking for.
 
-Your own server from Chapter 4 is more forgiving. Start it again (`python3 -m http.server 8000` in your `my-site` folder) and talk to it directly:
+Your own server from [Chapter 4](@/the-place-that-answers.md) is more forgiving. Start it again (`python3 -m http.server 8000` in your `my-site` folder) and talk to it directly:
+
+```sh
+printf 'GET / HTTP/1.1\r\n\r\n' | nc localhost 8000
+```
 
 ```console
-$ printf 'GET / HTTP/1.1\r\n\r\n' | nc localhost 8000
 HTTP/1.0 200 OK
 Server: SimpleHTTP/0.6 Python/3.9.6
 Date: Sun, 18 Oct 2026 18:25:28 GMT
@@ -95,8 +111,11 @@ No `Host`, no complaint. It only serves one site, so it never needed to ask. (No
 {% try() %}
 Ask your server to do something it's never heard of:
 
+```sh
+printf 'BREW / HTTP/1.1\r\n\r\n' | nc localhost 8000
+```
+
 ```console
-$ printf 'BREW / HTTP/1.1\r\n\r\n' | nc localhost 8000
 HTTP/1.0 501 Unsupported method ('BREW')
 ...
 ```
@@ -127,14 +146,17 @@ The first word of a request is the **method**. You've used `GET`. There are a ha
 
 These promises are why your browser asks "Confirm form resubmission?" when you reload a page you got by submitting a form: it was a `POST`, and the browser has no way to know whether repeating it is harmless. They're also why a server should never delete anything in response to a `GET`. Programs assume GET is safe and follow links freely. In 2005, Google's Web Accelerator started prefetching every link on the pages its users visited, and web apps whose "delete" buttons were plain links found out what that means.
 
-`HEAD` is what `curl -I` sends, which you met in Chapter 2. It's how you ask "how big is it, and when did it change?" without downloading the thing.
+`HEAD` is what `curl -I` sends, which you met in [Chapter 2](@/getting-an-answer.md#not-every-answer-has-a-body). It's how you ask "how big is it, and when did it change?" without downloading the thing.
 
 ## Sending something
 
-`GET` carries nothing but the request. When you submit a form, the data goes in a **body** after the blank line, usually with `POST`. `curl -d` sends one. httpbin.org, the test service from Chapter 2, will echo back whatever it receives:
+`GET` carries nothing but the request. When you submit a form, the data goes in a **body** after the blank line, usually with `POST`. `curl -d` sends one. httpbin.org, the test service from [Chapter 2](@/getting-an-answer.md#5xx-i-messed-up), will echo back whatever it receives:
+
+```sh
+curl -v -d 'name=tanuki&snack=dumplings' http://httpbin.org/post
+```
 
 ```console
-$ curl -v -d 'name=tanuki&snack=dumplings' http://httpbin.org/post
 > POST /post HTTP/1.1
 > Host: httpbin.org
 > User-Agent: curl/8.7.1
@@ -181,8 +203,11 @@ Header names are case-insensitive: `Content-type` from Python and `Content-Type`
 
 The last chapter promised you the mechanism that lets a stateless server remember you. Here it is in one exchange:
 
+```sh
+curl -i 'http://httpbin.org/cookies/set?flavour=matcha'
+```
+
 ```console
-$ curl -i 'http://httpbin.org/cookies/set?flavour=matcha'
 HTTP/1.1 302 FOUND
 ...
 Location: /cookies
@@ -195,8 +220,11 @@ The server says two things at once. `Set-Cookie` asks the client to remember `fl
 {% try() %}
 Give curl a file to keep cookies in (`-c` to save, `-b` to send) and tell it to follow redirects (`-L`):
 
+```sh
+curl -c jar.txt -b jar.txt -L 'http://httpbin.org/cookies/set?flavour=matcha'
+```
+
 ```console
-$ curl -c jar.txt -b jar.txt -L 'http://httpbin.org/cookies/set?flavour=matcha'
 {
   "cookies": {
     "flavour": "matcha"
@@ -207,14 +235,17 @@ $ curl -c jar.txt -b jar.txt -L 'http://httpbin.org/cookies/set?flavour=matcha'
 The second request, to `/cookies`, carried a `Cookie: flavour=matcha` header, and the server read it back to you. That's every "remember me" checkbox on the web. Look inside `jar.txt` afterwards.
 {% end %}
 
-`Cache-Control` decides whether a response can be reused without asking again. `Cache-Control: max-age=60` means "this is good for 60 seconds". It's the HTTP cousin of DNS's TTL from Chapter 3, and it'll matter a lot in Chapter 8.
+`Cache-Control` decides whether a response can be reused without asking again. `Cache-Control: max-age=60` means "this is good for 60 seconds". It's the HTTP cousin of DNS's TTL from [Chapter 3](@/whats-in-a-name.md#you-don-t-usually-do-the-walking), and it'll matter a lot in [Chapter 8](@/when-things-get-busy.md#caches-all-the-way-down).
 
 ## HTTP/2 and HTTP/3
 
 Ask for the same page over HTTPS and look at the first lines:
 
+```sh
+curl -v https://example.com -o /dev/null
+```
+
 ```console
-$ curl -v https://example.com -o /dev/null
 ...
 > GET / HTTP/2
 > Host: example.com

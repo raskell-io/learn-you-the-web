@@ -6,25 +6,26 @@ aliases = ["/chapter-7/"]
 
 [extra]
 chapter = 8
+scripts = ["js/cache-menu.js"]
 +++
 
-Your requests so far have arrived one at a time and been answered at leisure. Real servers don't get that luxury. A link to your page turns up somewhere popular, and a few thousand people click it in the same minute, each of them sending the same little `GET` you met in Chapter 1.
+Your requests so far have arrived one at a time and been answered at leisure. Real servers don't get that luxury. A link to your page turns up somewhere popular, and a few thousand people click it in the same minute, each of them sending the same little `GET` you met in [Chapter 1](@/asking-for-a-page.md#the-request-line-by-line).
 
 You don't have to wait for fame to find out what happens next. You can send the crowd yourself.
 
 {% try() %}
 You need a load generator, a program that fires requests as fast as you let it. `hey` is a small one (`brew install hey`, or download a binary from its GitHub page). `ab`, short for ApacheBench, ships with macOS and lives in the `apache2-utils` package on Debian and Ubuntu.
 
-In a folder with an `index.html` in it, start the server from Chapter 4 on a spare port:
+In a folder with an `index.html` in it, start the server from [Chapter 4](@/the-place-that-answers.md) on a spare port:
 
-```console
-$ python3 -m http.server 8400
+```sh
+python3 -m http.server 8400
 ```
 
 Then, in a second terminal, send it two thousand requests, ten at a time:
 
-```console
-$ hey -n 2000 -c 10 http://localhost:8400/
+```sh
+hey -n 2000 -c 10 http://localhost:8400/
 ```
 
 The `ab` version is `ab -n 2000 -c 10 http://127.0.0.1:8400/`.
@@ -50,9 +51,11 @@ Three thousand requests a second, from a server that Python includes as a conven
 
 Now be less kind. Five hundred at a time, ten thousand in total:
 
-```console
-$ hey -n 10000 -c 500 http://localhost:8400/
+```sh
+hey -n 10000 -c 500 http://localhost:8400/
+```
 
+```console
 Summary:
   Total:	16.6101 secs
   Slowest:	6.1695 secs
@@ -82,6 +85,8 @@ Error distribution:
 
 More traffic, and the server got *slower* at handling it: about 600 requests a second instead of 3,000. The big bar says most people were still answered in a blink. But a tail of them waited one, two, four, six seconds, and 368 never got in at all.
 
+{{ spot(src="assets/spots/when-things-get-busy-queue.png", alt="A line of impatient shore crabs bunches up behind a single queue rope.", side="left", width=198) }}
+
 Those clumps aren't random. Your operating system keeps a short waiting line for new connections that a program hasn't picked up yet, and Python's server asks for a line five places long. Five hundred crabs at a door with room for five: when the line is full, new knocks are ignored, and the knocking side waits a second, then longer, then longer again, before trying once more. Some gave up.
 
 That's what overload looks like from the outside. Not a crash, not a red error page: a server that is up, answering most people quickly and some people never. It's also why "works for me" is the least useful sentence anyone can say during an outage.
@@ -91,14 +96,14 @@ That's what overload looks like from the outside. Not a crash, not a red error p
 A server under load runs out of something. It might be CPU, memory, network bandwidth or disk speed, or, as here, the program's own ability to accept and juggle connections. My laptop wasn't anywhere near out of CPU. The bottleneck was the software.
 
 {% try() %}
-Run the same crowd against Caddy, the server you used as a proxy in Chapter 6. In the same folder:
+Run the same crowd against Caddy, the server you used as a proxy in [Chapter 6](@/standing-at-the-door.md#hiring-a-doorman). In the same folder:
 
-```console
-$ caddy file-server --listen :8401
+```sh
+caddy file-server --listen :8401
 ```
 
-```console
-$ hey -n 10000 -c 500 http://localhost:8401/
+```sh
+hey -n 10000 -c 500 http://localhost:8401/
 ```
 {% end %}
 
@@ -130,27 +135,27 @@ That second part is where HTTP's design pays off. Every request carries everythi
 
 ## Spreading the load
 
-The something that decides is a **load balancer**, and you've already run one. In Chapter 6 you stood Caddy at the door with `caddy reverse-proxy --from :8080 --to :8000`. The `--to` flag can be repeated.
+The something that decides is a **load balancer**, and you've already run one. In [Chapter 6](@/standing-at-the-door.md#hiring-a-doorman) you stood Caddy at the door with `caddy reverse-proxy --from :8080 --to :8000`. The `--to` flag can be repeated.
 
 {% try() %}
 Make two folders with different pages, so you can tell the servers apart:
 
-```console
-$ mkdir a b
-$ echo "hello from server A" > a/index.html
-$ echo "hello from server B" > b/index.html
+```sh
+mkdir a b
+echo "hello from server A" > a/index.html
+echo "hello from server B" > b/index.html
 ```
 
 Start one server in each folder, each in its own terminal: `python3 -m http.server 8411` inside `a`, and `python3 -m http.server 8412` inside `b`. Then, in a third terminal, put a proxy in front of both:
 
-```console
-$ caddy reverse-proxy --from :8410 --to :8411 --to :8412
+```sh
+caddy reverse-proxy --from :8410 --to :8411 --to :8412
 ```
 
 And from a fourth, ask the proxy six times:
 
-```console
-$ for i in 1 2 3 4 5 6; do curl -s http://localhost:8410/; done
+```sh
+for i in 1 2 3 4 5 6; do curl -s http://localhost:8410/; done
 ```
 {% end %}
 
@@ -169,12 +174,15 @@ One address, two servers, and `curl` has no way of knowing. The shisa at the doo
 
 Now stop server B with <kbd>Ctrl</kbd>+<kbd>C</kbd> and ask the proxy twenty more times, printing only the status codes:
 
+```sh
+for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code} " http://localhost:8410/; done
+```
+
 ```console
-$ for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code} " http://localhost:8410/; done
 200 502 502 200 502 502 502 502 200 502 502 502 502 502 502 200 200 502 200 200
 ```
 
-More than half the visitors just got `502 Bad Gateway`, the status from Chapter 2 that means "the server behind me didn't answer". Server A is alive and well, and the proxy keeps sending people to B anyway, because nobody told it B is gone.
+More than half the visitors just got `502 Bad Gateway`, the status from [Chapter 2](@/getting-an-answer.md#5xx-i-messed-up) that means "the server behind me didn't answer". Server A is alive and well, and the proxy keeps sending people to B anyway, because nobody told it B is gone.
 
 The fix is a **health check**: the proxy asks each server a small question every few seconds and stops sending traffic to any that don't answer. Stop the proxy (<kbd>Ctrl</kbd>+<kbd>C</kbd>), restart server B, and save this as a file called `Caddyfile`:
 
@@ -189,8 +197,11 @@ The fix is a **health check**: the proxy asks each server a small question every
 
 Start it with `caddy run --config Caddyfile`, then stop server B again and give the proxy a few seconds to notice:
 
+```sh
+for i in $(seq 1 10); do curl -s -o /dev/null -w "%{http_code} " http://localhost:8410/; done
+```
+
 ```console
-$ for i in $(seq 1 10); do curl -s -o /dev/null -w "%{http_code} " http://localhost:8410/; done
 200 200 200 200 200 200 200 200 200 200
 ```
 
@@ -204,10 +215,13 @@ Health checks handle a server that's gone. Sometimes the whole back end is in tr
 
 Everything so far adds servers. Caching removes work instead: answer once, keep the answer, and hand out copies until it goes stale.
 
-When I ran `curl` in Chapter 1, the answer had a few more headers than I showed you. Here they are:
+When I ran `curl` in [Chapter 1](@/asking-for-a-page.md#the-response-line-by-line), the answer had a few more headers than I showed you. Here they are:
+
+```sh
+curl -sI https://example.com
+```
 
 ```console
-$ curl -sI https://example.com
 HTTP/2 200
 date: Sun, 18 Oct 2026 18:27:28 GMT
 content-type: text/html; charset=utf-8
@@ -223,8 +237,11 @@ cf-ray: a4c998e59e2323bc-ZRH
 
 The interesting thing missing is a `Cache-Control` header, the server's instructions to caches. Without one, caches fall back on their own rules and guesses (an old page that hasn't changed in a while is probably fine to keep for a bit). Sites that care say what they mean:
 
+```sh
+curl -sI https://www.wikipedia.org
+```
+
 ```console
-$ curl -sI https://www.wikipedia.org
 HTTP/2 200
 date: Sun, 18 Oct 2026 11:05:32 GMT
 cache-control: s-maxage=86400, must-revalidate, max-age=3600
@@ -249,24 +266,29 @@ There's a cache at nearly every step between you and the server:
 
 Even when a copy goes stale, it doesn't have to be thrown away. The cache can ask the server whether it changed, and if it didn't, the server says so in a few bytes instead of resending everything.
 
+{{ cache_menu() }}
+
 {% try() %}
 With `caddy file-server --listen :8401` running again, ask for the headers and note the `Etag`, a fingerprint of the file:
 
-```console
-$ curl -sI http://localhost:8401/
+```sh
+curl -sI http://localhost:8401/
 ```
 
 Then ask again, quoting your own fingerprint (mine is below; yours will differ):
 
+```sh
+curl -sI -H 'If-None-Match: "dm86biu4lckm2a"' http://localhost:8401/
+```
+
 ```console
-$ curl -sI -H 'If-None-Match: "dm86biu4lckm2a"' http://localhost:8401/
 HTTP/1.1 304 Not Modified
 Etag: "dm86biu4lckm2a"
 Server: Caddy
 ...
 ```
 
-That's Chapter 2's `304`: "you already have it". Edit `index.html` and try again; the fingerprint changes and you get a `200` with the new page.
+That's [Chapter 2](@/getting-an-answer.md#304-you-already-have-it)'s `304`: "you already have it". Edit `index.html` and try again; the fingerprint changes and you get a `200` with the new tag. Drop `-I` to read the new page.
 {% end %}
 
 The hard part of caching is not keeping copies, it's knowing when they're wrong. Phil Karlton's line that there are only two hard things in computer science, cache invalidation and naming things, has outlived most of the software written in his era. Static sites have a neat way around it: put a fingerprint in the file name (`style.3f9a1c.css`), tell every cache to keep it for a year, and when the file changes, it gets a new name. Nothing ever needs to be invalidated, because nothing old is ever asked for again.
@@ -277,7 +299,7 @@ Look at the end of that `cf-ray` header: `ZRH`. That's the airport code for Zuri
 
 That's a **content delivery network**: a company with servers in hundreds of cities, each keeping cached copies of its customers' sites. It exists because light is fast but not instant. Zurich to Sydney is about 16,500 kilometres in a straight line, light in fibre covers roughly 200,000 kilometres a second, and cables don't run straight. That's well over 160 milliseconds for every round trip, and setting up a new HTTPS connection takes several. An edge server in your own city answers before the far one has heard the question.
 
-How does your request end up at the nearby copy? Partly with the trick from Chapter 3's root servers: thirteen names, more than a thousand machines. A CDN announces the same IP address from all its locations, and the internet's routing delivers you to the closest one. The `104.20.23.154` you saw in Chapter 1 is a different building in Zurich and in Tokyo. (Some CDNs use DNS instead, handing out a different address depending on where the question came from.)
+How does your request end up at the nearby copy? Partly with the trick from [Chapter 3](@/whats-in-a-name.md#doing-it-by-hand)'s root servers: thirteen names, more than a thousand machines. A CDN announces the same IP address from all its locations, and the internet's routing delivers you to the closest one. The `104.20.23.154` you saw in [Chapter 1](@/asking-for-a-page.md#reading-the-wall) is a different building in Zurich and in Tokyo. (Some CDNs use DNS instead, handing out a different address depending on where the question came from.)
 
 CDNs shine for things that are the same for everyone: images, stylesheets, scripts, video, whole static pages. A page that's different for each visitor still has to come from the origin, the server where the site actually lives, but the CDN can at least hold the connection close to you. Because they sit in front of everything, CDNs also soak up floods of junk traffic that would flatten a single server.
 

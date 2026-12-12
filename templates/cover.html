@@ -51,25 +51,27 @@
 
 {% block content %}
 <section class="cover" aria-labelledby="cover-title">
-    <p class="cover__kicker">A friendly guide to how the web actually works</p>
-    <h1 class="cover__title" id="cover-title">Learn You<br>the Web</h1>
-    <p class="cover__subtitle">For Real This Time.</p>
-
-    {% if section.extra.cover_image %}
-    <figure class="cover__art">
-        <img src="{{ get_url(path=section.extra.cover_image) | safe }}" alt="{{ section.extra.cover_image_alt | default(value='') }}" width="1536" height="1024">
-    </figure>
-    {% endif %}
-
+    <div class="cover__opening">
+        <div class="cover__type">
+            <p class="cover__kicker">A friendly guide to how the web actually works</p>
+            <h1 class="cover__title" id="cover-title">Learn You<br>the Web</h1>
+            <p class="cover__subtitle">For Real This Time.</p>
+            <div class="cover__actions">
+                <div class="cover__resume">
+                    {% for pg in section.pages %}{% if loop.first %}
+                    <a class="book-button book-button--primary" href="{{ pg.permalink | safe }}"><span data-reading-label>Start reading</span> <span aria-hidden="true">&rarr;</span></a>
+                    {% endif %}{% endfor %}
+                    <p class="cover__bookmark" id="cover-bookmark" hidden></p>
+                </div>
+                <a class="cover__contents-link" href="#contents">Table of contents</a>
+            </div>
+        </div>
+        {% if section.extra.cover_image %}
+        <img class="cover__art" src="{{ get_url(path=section.extra.cover_image) | safe }}" alt="{{ section.extra.cover_image_alt }}" width="1050" height="587" fetchpriority="high">
+        {% endif %}
+    </div>
     <div class="cover__blurb">
         {{ section.content | safe }}
-    </div>
-
-    <div class="cover__actions">
-        {% for pg in section.pages %}{% if loop.first %}
-        <a class="book-button book-button--primary" href="{{ pg.permalink | safe }}">Start reading <span aria-hidden="true">&rarr;</span></a>
-        {% endif %}{% endfor %}
-        <a class="book-button" href="#contents">Table of contents</a>
     </div>
 </section>
 
@@ -95,3 +97,5 @@
     {% if config.extra.github %}Typos, ideas and corrections welcome <a href="{{ config.extra.github }}">on GitHub</a>.{% endif %}
 </footer>
 {% endblock %}
+
+{% block scripts %}{% include "partials/bookmark.html" %}{% endblock %}

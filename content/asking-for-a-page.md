@@ -6,15 +6,17 @@ aliases = ["/chapter-1/"]
 
 [extra]
 chapter = 1
-illustration = "assets/notebook-talks-to-server.avif"
-illustration_alt = "A cheerful laptop asks a server, 'Hey, could I have that page?' and the server answers, 'Sure, here you go!'"
 +++
 
-Open a terminal. On macOS it's called Terminal, on Windows it's PowerShell, and if you're on Linux you already have six of them open. Now type this and press Enter:
+Open a terminal and run this command:
 
-```console
-$ curl -v http://example.com
+```sh
+curl -v http://example.com
 ```
+
+{{ spot(src="assets/spots/asking-for-a-page-six-terminals.png", alt="The tanuki has six terminals open and only two paws to type with.", side="right", width=185) }}
+
+On macOS, open Terminal. On Windows, open PowerShell and use `curl.exe` for `curl` in these examples. If you're on Linux, you already have six terminals open. Pick your favourite.
 
 A wall of text just scrolled past. Some of it was HTML, some of it looked like gibberish with angle brackets in front. Don't close the window. That wall of text is the web. Not a metaphor for the web, not a simplified model of the web: that is literally what your browser does every time you visit a page, minus the part where it makes things pretty.
 
@@ -100,7 +102,7 @@ HTTP/1.1 200 OK
 
 Same rules version, then a number and a phrase. `200 OK` means *it worked; here's your thing*. You've almost certainly met its evil twin, `404 Not Found`. Numbers like these are called **status codes**, and the whole next chapter is about them, because they turn out to be the most expressive part of the conversation.
 
-Then come the response's own headers. `Content-Type: text/html` tells your computer what kind of thing is coming, so it knows whether to draw it as a web page, play it as a video, or save it as a PDF. `Server: cloudflare` is the answering computer introducing itself, which is a small preview of Chapter 6: the machine that answered you was not, strictly speaking, the machine that owns `example.com`. Someone was standing at the door.
+Then come the response's own headers. `Content-Type: text/html` tells your computer what kind of thing is coming, so it knows whether to draw it as a web page, play it as a video, or save it as a PDF. `Server: cloudflare` is the answering computer introducing itself, which is a small preview of [Chapter 6](@/standing-at-the-door.md#who-stands-at-doors): the machine that answered you was not, strictly speaking, the machine that owns `example.com`. Someone was standing at the door.
 
 Then another blank line, and then the **body**: the actual HTML of the page. That's what your browser would take and turn into the page you see.
 
@@ -108,23 +110,17 @@ Then another blank line, and then the **body**: the actual HTML of the page. Tha
 
 When you type `http://example.com/about` into a browser, the browser takes that address apart before it does anything else:
 
-```text
-http://example.com/about
-└┬─┘   └────┬────┘└─┬──┘
- │          │       └── path:   what you want      → goes on the GET line
- │          └────────── host:   who to ask         → goes in the Host header
- └───────────────────── scheme: which rules to use → HTTP
-```
+{{ url_train() }}
 
-Every piece of the address ends up somewhere in that little text message. The **scheme** picks the language. The **host** picks the computer, and also goes in the `Host:` header. The **path** goes right after `GET`. When there's no path at all, as in `http://example.com`, the browser asks for `/`, the front door. (What the server hands you when you ask for the front door is up to the server. Many hand you a file called `index.html`, which is why you'll see that name everywhere. More on that in Chapter 4.)
+Every piece of the address ends up somewhere in that little text message. The **scheme** picks the language. The **host** picks the computer, and also goes in the `Host:` header. The **path** goes right after `GET`. When there's no path at all, as in `http://example.com`, the browser asks for `/`, the front door. (What the server hands you when you ask for the front door is up to the server. Many hand you a file called `index.html`, which is why you'll see that name everywhere. More on that in [Chapter 4](@/the-place-that-answers.md#asking-for-the-front-door).)
 
 The full name for an address like this is a URL, a Uniform Resource Locator, and that is the last time this book will spell it out.
 
 {% try() %}
 Ask for a page that doesn't exist and watch the first line of the answer change:
 
-```console
-$ curl -v http://example.com/this-page-does-not-exist
+```sh
+curl -v http://example.com/this-page-does-not-exist
 ```
 
 Look for the line starting with `< HTTP/1.1`. Same question, different answer.
@@ -150,6 +146,6 @@ Each of those rows is the same little conversation: a verb and a path go out, a 
 
 If you were paying attention, two things in that `curl` output should be bothering you.
 
-First, the line `* IPv4: 104.20.23.154`. You typed a name, `example.com`, and before a single word of HTTP was sent, curl had somehow turned it into a number. Who told it that number? (Chapter 3. It's a better story than you'd expect.)
+First, the line `* IPv4: 104.20.23.154`. You typed a name, `example.com`, and before a single word of HTTP was sent, curl had somehow turned it into a number. Who told it that number? ([Chapter 3](@/whats-in-a-name.md). It's a better story than you'd expect.)
 
 Second, the answer said `200 OK`, and we waved our hands and moved on. But that number is doing a lot of quiet work, and when things go wrong it's the first thing you'll look at. So that's where we go next: what the other computer says back, and all the different ways it can say "no".

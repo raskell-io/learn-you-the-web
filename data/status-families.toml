@@ -1,0 +1,29 @@
+[[family]]
+code = "1xx"
+name = "Hold on"
+meaning = "The real answer is still coming."
+section = "1xx-hold-on"
+
+[[family]]
+code = "2xx"
+name = "Here you go"
+meaning = "The request worked."
+section = "2xx-here-you-go"
+
+[[family]]
+code = "3xx"
+name = "Try over there"
+meaning = "Follow a redirect or use a cached copy."
+section = "3xx-try-over-there"
+
+[[family]]
+code = "4xx"
+name = "You messed up"
+meaning = "The problem is with the request."
+section = "4xx-you-messed-up"
+
+[[family]]
+code = "5xx"
+name = "I messed up"
+meaning = "The problem is with the server."
+section = "5xx-i-messed-up"

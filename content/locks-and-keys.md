@@ -10,8 +10,8 @@ chapter = 7
 
 Every request in this book so far has gone out as plain text. You've read them yourself, `Host` header and all, and so could the café Wi-Fi, your internet provider and every router in between. Time to add one letter:
 
-```console
-$ curl -v https://example.com -o /dev/null
+```sh
+curl -v https://example.com -o /dev/null
 ```
 
 The `-o /dev/null` throws the page away, because this time the interesting part comes before it. A whole new block of lines appears between "Connected" and `GET`. That block is two computers that have never met agreeing on a secret, in public, in a few milliseconds, with anyone listening welcome to listen.
@@ -60,6 +60,8 @@ First, the port is 443, not 80. That's the default home of HTTPS, the same way 8
 
 ## Postcards
 
+{{ spot(src="assets/spots/locks-and-keys-postcard.png", alt="One crab reads a postcard while another holds up a sealed envelope.", side="center", width=390) }}
+
 Plain HTTP is a postcard. It gets where it's going, but everyone who handles it on the way can flip it over and read it, and nothing stops them from writing on it either. For a page about cats, that's fine. For `POST /login` with your password in the body, or a response with your bank balance in it, it's not.
 
 HTTPS puts the postcard in a sealed envelope. Same postal system, same routes, same handlers, but they only see the outside. The envelope does three jobs at once: nobody along the way can read it (**confidentiality**), nobody can change it without the recipient noticing (**integrity**), and you can be sure who it's addressed to (**authentication**). The handshake is where all three get set up.
@@ -101,8 +103,8 @@ Curl's summary line doesn't say which key agreement was used, but `openssl s_cli
 A **certificate** is a small signed document that says: this public key belongs to this name, from this date to that date, and here's who vouches for it. You can ask any HTTPS server to show you its own.
 
 {% try() %}
-```console
-$ openssl s_client -connect example.com:443 -servername example.com </dev/null
+```sh
+openssl s_client -connect example.com:443 -servername example.com </dev/null
 ```
 
 The `</dev/null` makes openssl hang up as soon as the handshake is done, instead of waiting for you to type a request. Scroll up to the section called `Certificate chain`.
@@ -133,10 +135,10 @@ Why trust any of this? Because the chain has to end somewhere you already trust.
 {% try() %}
 The people behind badssl.com keep deliberately broken sites around for exactly this:
 
-```console
-$ curl https://expired.badssl.com/
-$ curl https://wrong.host.badssl.com/
-$ curl https://self-signed.badssl.com/
+```sh
+curl https://expired.badssl.com/
+curl https://wrong.host.badssl.com/
+curl https://self-signed.badssl.com/
 ```
 
 Each one fails with `curl: (60)` and a different reason: `certificate has expired`, `no alternative certificate subject name matches target host name`, and `self signed certificate`. Open the same addresses in a browser to see its version of the same complaint.
@@ -152,7 +154,7 @@ For years, certificates cost money and a renewal meant someone remembering, ever
 
 Its certificates have been valid for 90 days, short on purpose: if renewing is automatic, a short life costs nothing, and a stolen key is useful for less time. They're getting shorter. Let's Encrypt has offered 45-day certificates as an opt-in since May 2026, and its plan moves the default to 64 days in February 2027 and to 45 days in February 2028. (There's also a six-day option for the truly committed.) Nobody renews by hand on that schedule. That's the point.
 
-Caddy, the doorman from the last chapter, does all of this by default: give it a domain name instead of a bare port, and it fetches a certificate, renews it, and redirects HTTP to HTTPS without being asked. You'll watch it happen in Chapter 9.
+Caddy, the doorman from the last chapter, does all of this by default: give it a domain name instead of a bare port, and it fetches a certificate, renews it, and redirects HTTP to HTTPS without being asked. You'll watch it happen in [Chapter 9](@/running-your-own-corner.md#your-page-your-name).
 
 ## What the envelope hides, and what it doesn't
 
@@ -165,7 +167,7 @@ TLS protects everything inside the connection. It does not hide the fact that th
 | Request and response bodies: passwords, pages, forms | Your DNS lookups, unless you use DoH or DoT |
 | The status code | When you connected, for how long, and roughly how much data moved |
 
-The hostname leaks because the Client hello has to say which site you want before any encryption exists, so a server hosting many sites knows which certificate to present. That's the `-servername` flag you gave openssl, a field called **SNI** (Server Name Indication). A newer extension, Encrypted Client Hello, hides the real name where both sides support it. And as Chapter 3 warned, the DNS question you asked a moment earlier may have gone out as a postcard of its own.
+The hostname leaks because the Client hello has to say which site you want before any encryption exists, so a server hosting many sites knows which certificate to present. That's the `-servername` flag you gave openssl, a field called **SNI** (Server Name Indication). A newer extension, Encrypted Client Hello, hides the real name where both sides support it. And as [Chapter 3](@/whats-in-a-name.md#you-don-t-usually-do-the-walking) warned, the DNS question you asked a moment earlier may have gone out as a postcard of its own.
 
 Sizes and timing say more than you'd think. An observer who can't read the envelope can still see that it's the size of a particular page, or that it arrives every thirty seconds like a chat app checking in.
 
@@ -173,9 +175,9 @@ And once the envelope arrives, TLS is done. What the server does with your passw
 
 ## Who's holding the key
 
-Look at the certificate issuer one more time: *Cloudflare* TLS Issuing ECC CA 3. The machine that completed your handshake wasn't example.com's own server. It was the doorman from Chapter 6, holding a certificate for example.com and the private key that goes with it.
+Look at the certificate issuer one more time: *Cloudflare* TLS Issuing ECC CA 3. The machine that completed your handshake wasn't example.com's own server. It was the doorman from [Chapter 6](@/standing-at-the-door.md#who-stands-at-doors), holding a certificate for example.com and the private key that goes with it.
 
-This is **TLS termination**, and it's the most common way HTTPS is deployed. The encrypted connection from the visitor ends at the proxy. The proxy decrypts the request, makes its decisions (cache, route, block), and forwards it to the origin server, often over plain HTTP on a private network, or over a second, separate TLS connection when the path is less private. The `X-Forwarded-Proto` header you saw Caddy add in Chapter 6 is how the server behind the door finds out: on your laptop it said `http`, and behind a real certificate it says `https`.
+This is **TLS termination**, and it's the most common way HTTPS is deployed. The encrypted connection from the visitor ends at the proxy. The proxy decrypts the request, makes its decisions (cache, route, block), and forwards it to the origin server, often over plain HTTP on a private network, or over a second, separate TLS connection when the path is less private. The `X-Forwarded-Proto` header you saw Caddy add in [Chapter 6](@/standing-at-the-door.md#what-the-server-behind-the-door-sees) is how the server behind the door finds out: on your laptop it said `http`, and behind a real certificate it says `https`.
 
 It's a reasonable trade, but it is a trade. The envelope is opened at the door, so whoever runs the door can read everything: every password, every cookie. When you put a site behind a CDN, you are handing them that key. That's often the right choice, and it should always be a deliberate one.
 

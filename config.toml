@@ -11,7 +11,7 @@ generate_feeds = false
 
 [markdown]
 highlight_code = true
-highlight_theme = "base16-ocean-dark"
+highlight_theme = "book-terminal"
 extra_syntaxes_and_themes = ["syntaxes"]
 smart_punctuation = true
 external_links_target_blank = true
@@ -31,9 +31,11 @@ github = "https://github.com/raskell-io/learn-you-the-web"
 show_theme_toggle = true
 favicon = "favicon.png"
 apple_touch_icon = "apple-touch-icon.png"
-logo = "mascots-beach.avif"
-og_image = "assets/mascots-beach.png"
-og_image_alt = "The Learn You the Web mascots on a beach at sunset"
+logo = "/favicon.png"
+og_image = "assets/spots/cover-get.png"
+og_image_width = 1050
+og_image_height = 587
+og_image_alt = "The tanuki hands Shisa a GET / request as two shore crabs look on"
 
 # SEO
 keywords = "web development, HTTP, DNS, TLS, web servers, reverse proxy, networking, tutorial, e-book"

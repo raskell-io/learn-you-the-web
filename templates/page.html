@@ -56,3 +56,10 @@
     {% endif %}
 </nav>
 {% endblock %}
+
+{% block scripts %}
+{% include "partials/bookmark.html" %}
+{% for script in page.extra.scripts | default(value=[]) %}
+<script src="{{ get_url(path=script) | safe }}" defer></script>
+{% endfor %}
+{% endblock %}

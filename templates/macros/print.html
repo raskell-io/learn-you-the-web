@@ -1,0 +1,26 @@
+{# Chapters can use the same heading. Give each printed heading and its local links a chapter prefix. #}
+{% macro headings(html, headings, chapter) -%}
+    {%- set body = html -%}
+    {%- for heading in headings -%}
+        {%- set target = chapter ~ "--" ~ heading.id -%}
+        {%- set_global body = body
+            | replace(from=' id="' ~ heading.id ~ '"', to=' id="' ~ target ~ '"')
+            | replace(from='href="#' ~ heading.id ~ '"', to='href="#' ~ target ~ '"') -%}
+        {%- if heading.children -%}
+            {%- set_global body = self::headings(html=body, headings=heading.children, chapter=chapter) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {{- body | safe -}}
+{%- endmacro %}
+
+{% macro chapter_body(chapter, pages) -%}
+    {%- set body = self::headings(html=chapter.content, headings=chapter.toc, chapter=chapter.slug) -%}
+    {%- for other in pages -%}
+        {%- if other.extra.hide_from_toc is not defined or not other.extra.hide_from_toc -%}
+            {%- set_global body = body
+                | replace(from='href="' ~ other.permalink ~ '#', to='href="#' ~ other.slug ~ '--')
+                | replace(from='href="' ~ other.permalink ~ '"', to='href="#' ~ other.slug ~ '"') -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {{- body | safe -}}
+{%- endmacro %}

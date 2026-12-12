@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>name</key><string>Book Terminal</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key><string>#2b303b</string>
+        <key>foreground</key><string>#e9eddf</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>comment.line.console, comment.version.http</string>
+      <key>settings</key><dict><key>foreground</key><string>#b5c3d1</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword.control, entity.name.tag.header.http</string>
+      <key>settings</key><dict><key>foreground</key><string>#ffc09c</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.function.path.http, constant.numeric</string>
+      <key>settings</key><dict><key>foreground</key><string>#c7b8f4</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>string.unquoted.sent.console, string.unquoted.value.http</string>
+      <key>settings</key><dict><key>foreground</key><string>#bad6ae</string></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

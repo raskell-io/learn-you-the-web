@@ -10,13 +10,18 @@ chapter = 4
 
 So far, every answer in this book came from somebody else's computer. Let's fix that. Make a folder, put one file in it, and start a web server:
 
+```sh
+mkdir my-site
+cd my-site
+echo '<h1>Hello from my laptop</h1>' > index.html
+python3 -m http.server 8000
+```
+
 ```console
-$ mkdir my-site
-$ cd my-site
-$ echo '<h1>Hello from my laptop</h1>' > index.html
-$ python3 -m http.server 8000
 Serving HTTP on :: port 8000 (http://[::]:8000/) ...
 ```
+
+{{ spot(src="assets/spots/the-place-that-answers-waiting.png", alt="A server waits on a stool with a mug of tea. The tanuki, Shisa and two crabs wait alongside it.", side="right", width=194) }}
 
 The terminal now looks stuck. It isn't. It's waiting, which is the entire job description.
 
@@ -34,7 +39,7 @@ Here's what mine printed after one visit:
 ::1 - - [18/Oct/2026 20:28:35] "GET /favicon.ico HTTP/1.1" 404 -
 ```
 
-That middle bit in quotes is the request line from Chapter 1, word for word: `GET`, a path, a version. After it comes the status code the server chose to send back. The `::1` at the start is who was asking (you, more on that in a moment), and the two dashes are blank slots in a log format older than most websites.
+That middle bit in quotes is the request line from [Chapter 1](@/asking-for-a-page.md#the-request-line-by-line), word for word: `GET`, a path, a version. After it comes the status code the server chose to send back. The `::1` at the start is who was asking (you, more on that in a moment), and the two dashes are blank slots in a log format older than most websites.
 
 The second request (most browsers make it) is your browser, unprompted, asking for `/favicon.ico`: the little icon it would put in the tab. You don't have one, so the server said `404` and the browser shrugged. Browsers have been asking websites for this file, uninvited, since 1999.
 
@@ -46,8 +51,11 @@ People say "server" and picture a humming black cabinet. The cabinet is optional
 
 Ask your own server something with curl, from a second terminal:
 
+```sh
+curl -v http://localhost:8000/
+```
+
 ```console
-$ curl -v http://localhost:8000/
 ...
 * Connected to localhost (::1) port 8000
 > GET / HTTP/1.1
@@ -65,7 +73,7 @@ $ curl -v http://localhost:8000/
 <h1>Hello from my laptop</h1>
 ```
 
-It's the same shape as the exchange with `example.com` in Chapter 1. The `Server:` header is your Python introducing itself. `Content-Length: 30` is the size of your file in bytes (29 characters plus the newline `echo` added). `Last-Modified` is when you created it. Every header there came from looking at a file on your disk.
+It's the same shape as the exchange with `example.com` in [Chapter 1](@/asking-for-a-page.md#reading-the-wall). The `Server:` header is your Python introducing itself. `Content-Length: 30` is the size of your file in bytes (29 characters plus the newline `echo` added). `Last-Modified` is when you created it. Every header there came from looking at a file on your disk.
 
 The server that answers `example.com` is a different program, quite possibly on a different continent, but it does the same four things in the same order. The machines at big companies are faster and more numerous, not different in kind.
 
@@ -80,19 +88,22 @@ Some doors have conventional numbers, so nobody has to ask:
 | Port  | Usually                     |
 |-------|-----------------------------|
 | `80`  | HTTP                        |
-| `443` | HTTPS (Chapter 7)           |
+| `443` | HTTPS ([Chapter 7](@/locks-and-keys.md#the-new-lines))           |
 | `22`  | SSH, for logging in remotely |
-| `53`  | DNS, from Chapter 3          |
+| `53`  | DNS, from [Chapter 3](@/whats-in-a-name.md#computers-call-each-other-by-number)          |
 
-When an address leaves the port out, the scheme fills it in. `http://example.com` means port 80, and `https://example.com` means 443. That's why curl said `Connected to example.com ... port 80` in Chapter 1 without being asked, and why `http://example.com:80/` gets you exactly the same page.
+When an address leaves the port out, the scheme fills it in. `http://example.com` means port 80, and `https://example.com` means 443. That's why curl said `Connected to example.com ... port 80` in [Chapter 1](@/asking-for-a-page.md#what-the-address-bar-was-hiding) without being asked, and why `http://example.com:80/` gets you exactly the same page.
 
 We picked 8000 because it's out of the way. On Linux, ports below 1024 traditionally need administrator rights, and port 80 may already be taken by something else on your machine anyway. Speaking of which:
 
 {% try() %}
 Leave your server running and try to start a second one on the same port, from another terminal in the same folder:
 
+```sh
+python3 -m http.server 8000
+```
+
 ```console
-$ python3 -m http.server 8000
 ...
 OSError: [Errno 48] Address already in use
 ```
@@ -102,8 +113,11 @@ One door, one program. (The error number differs between systems; the message do
 
 Knocking on a door where nobody's listening goes one of two ways. On your own machine, the answer comes back instantly: curl says `Couldn't connect to server`, because your operating system knows nobody is there and says so. Out on the internet, a firewall often throws such knocks away without a word, and curl stands outside trying different addresses until it gives up:
 
+```sh
+curl -v --max-time 4 http://example.com:8201/
+```
+
 ```console
-$ curl -v --max-time 4 http://example.com:8201/
 ...
 *   Trying 104.20.23.154:8201...
 * ipv4 connect timeout after 1898ms, move on!
@@ -115,14 +129,17 @@ A refusal is fast and a silence is slow, which is a useful thing to know at 2 a.
 
 ## The name for yourself
 
-`localhost` is the name every computer has for itself. You saw it in `/etc/hosts` in Chapter 3, mapped to `127.0.0.1`, and your computer checks that file before asking DNS. So this request never touched the network: it went out of your browser, turned around inside your operating system, and came back in to Python.
+`localhost` is the name every computer has for itself. You saw it in `/etc/hosts` in [Chapter 3](@/whats-in-a-name.md#once-upon-a-time-a-text-file), mapped to `127.0.0.1`, and your computer checks that file before asking DNS. So this request never touched the network: it went out of your browser, turned around inside your operating system, and came back in to Python.
 
 The `::1` in the log is the IPv6 spelling of the same idea. Your machine tried IPv6 first, and Python was listening there too.
 
 That raises a question worth asking about any server: listening *where*? The startup line said `Serving HTTP on ::`, and `::` means "every address this machine has". That includes the one your Wi-Fi router gave it. Unless a firewall stops them, anyone on the same network who knows your laptop's address can read your folder right now. For experiments, keep the door on the inside:
 
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
 ```console
-$ python3 -m http.server 8000 --bind 127.0.0.1
 Serving HTTP on 127.0.0.1 port 8000 (http://127.0.0.1:8000/) ...
 ```
 
@@ -137,9 +154,12 @@ This is a convention, not a law. When a request's path points at a folder, many 
 {% try() %}
 Make an empty subfolder and ask for it:
 
+```sh
+mkdir drafts
+curl http://localhost:8000/drafts/
+```
+
 ```console
-$ mkdir drafts
-$ curl http://localhost:8000/drafts/
 ...
 <title>Directory listing for /drafts/</title>
 ...
@@ -170,7 +190,7 @@ Yours lives on your laptop and dies when you close the lid. In the early web, pl
 
 Load your page a few times and watch the log. Each line is complete in itself. The server read a request, answered it, and forgot about it. It has no idea that the request for `/favicon.ico` came from the same browser that asked for `/` a millisecond earlier, and it doesn't care.
 
-This is called being **stateless**: each request carries everything the server needs to answer it, and nothing carries over to the next one. It sounds like a limitation, and it is one of the best decisions in the web's design. Because no request depends on the last, any copy of a server can answer any request. That's how a big site spreads its traffic across hundreds of identical machines (Chapter 8), and it's why a server can crash, restart, and carry on without anyone noticing.
+This is called being **stateless**: each request carries everything the server needs to answer it, and nothing carries over to the next one. It sounds like a limitation, and it is one of the best decisions in the web's design. Because no request depends on the last, any copy of a server can answer any request. That's how a big site spreads its traffic across hundreds of identical machines ([Chapter 8](@/when-things-get-busy.md#spreading-the-load)), and it's why a server can crash, restart, and carry on without anyone noticing.
 
 So how does a website remember that you're logged in? The server hands your browser a small token called a **cookie**, and your browser attaches it to every later request, so each request still carries everything needed, including who you are. You'll see the headers that do this in the next chapter.
 

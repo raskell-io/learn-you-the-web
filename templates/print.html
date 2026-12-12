@@ -1,3 +1,4 @@
+{% import "macros/print.html" as print %}
 <!DOCTYPE html>
 {# Site override of tanuki's print page: light palette, chapter numbers from extra.chapter, CC0 footer,
    and a loop variable that doesn't shadow `page` (the print page itself is hide_from_toc). #}
@@ -132,7 +133,7 @@
         <article class="print-page__chapter" id="{{ ch.slug }}">
             {% if ch.extra.chapter is defined %}<p class="chapter-header__kicker">Chapter {{ ch.extra.chapter }}</p>{% endif %}
             <h1>{{ ch.title }}</h1>
-            <div class="article__content">{{ ch.content | safe }}</div>
+            <div class="article__content">{{ print::chapter_body(chapter=ch, pages=book.pages) }}</div>
         </article>
         {% endif %}
         {% endfor %}

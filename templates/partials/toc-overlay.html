@@ -63,12 +63,18 @@
                         {{ root_section.title }}
                     </a>
                 </li>
-                {% for page in root_section.pages %}
-                {% if page.extra.hide_from_toc is not defined or not page.extra.hide_from_toc %}
+                <li class="toc-overlay__item" id="toc-bookmark" hidden>
+                    <a class="toc-overlay__link">
+                        <span class="toc-overlay__chapter">Bookmark</span>
+                        <span class="toc-overlay__page-title"></span>
+                    </a>
+                </li>
+                {% for pg in root_section.pages %}
+                {% if pg.extra.hide_from_toc is not defined or not pg.extra.hide_from_toc %}
                 <li class="toc-overlay__item">
-                    <a href="{{ page.permalink | safe }}" class="toc-overlay__link{% if current_path is defined and current_path == page.path %} toc-overlay__link--active{% endif %}">
-                        <span class="toc-overlay__chapter">{% if page.extra.chapter is defined %}Chapter {{ page.extra.chapter }}{% else %}&sect;{% endif %}</span>
-                        <span class="toc-overlay__page-title">{{ page.title }}</span>
+                    <a href="{{ pg.permalink | safe }}" class="toc-overlay__link{% if current_path is defined and current_path == pg.path %} toc-overlay__link--active{% endif %}"{% if current_path is defined and current_path == pg.path %} aria-current="page"{% endif %}>
+                        {% if pg.extra.chapter is defined %}<span class="toc-overlay__chapter">Chapter {{ pg.extra.chapter }}</span>{% endif %}
+                        <span class="toc-overlay__page-title">{{ pg.title }}</span>
                     </a>
                 </li>
                 {% endif %}

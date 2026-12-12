@@ -1,0 +1,15 @@
+{% set guide = load_data(path="data/status-families.toml") %}
+<nav class="status-families" aria-label="HTTP status families">
+    <ul>
+        {% for family in guide.family %}
+        <li>
+            <a href="#{{ family.section }}">
+                <img src="{{ get_url(path='assets/spots/status-' ~ family.code ~ '.png') | safe }}" alt="" width="200" height="160" loading="lazy" decoding="async">
+                <code>{{ family.code }}</code>
+                <strong>{{ family.name }}</strong>
+                <span class="status-families__meaning">{{ family.meaning }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>

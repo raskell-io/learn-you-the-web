@@ -1,0 +1,30 @@
+<figure class="cache-menu" id="teahouse-menu" aria-labelledby="tea-caption">
+    <figcaption id="tea-caption">
+        <img src="{{ get_url(path='assets/spots/getting-an-answer-teapot.png') | safe }}" width="384" height="316" alt="" loading="lazy">
+        <strong>The teahouse menu</strong>
+        <span>The teapot serves <code>/menu</code> with <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.1"><code>max-age=30</code></a>. How long can your browser serve yuzu after the teapot changes the tea?</span>
+    </figcaption>
+    <div class="cache-menu__live" hidden>
+        <dl class="cache-menu__copies">
+            <div><dt>Server’s menu</dt><dd data-origin></dd><dd class="cache-menu__meta" data-origin-tag></dd></div>
+            <div><dt>Browser’s copy</dt><dd data-copy></dd><dd class="cache-menu__meta" data-freshness></dd></div>
+        </dl>
+        <div class="cache-menu__controls">
+            <button type="button" data-action="get">Get the menu</button>
+            <button type="button" data-action="edit">Change the tea</button>
+            <button type="button" data-action="wait">Wait 30 seconds</button>
+        </div>
+        <p class="cache-menu__message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="cache-menu__exchange" hidden>
+            <strong>Last lookup <span data-lookup-time></span></strong>
+            <code data-exchange></code>
+        </div>
+        <div class="cache-menu__clock"><span data-clock></span><button type="button" data-action="reset">Start over</button></div>
+    </div>
+    <ol class="cache-menu__example">
+        <li><strong>0 s.</strong> The first request gets <code>200 OK</code>, yuzu tea and the tag <code>"tea-1"</code>.</li>
+        <li><strong>Still 0 s.</strong> The teapot switches to barley tea. Asked again, the browser serves its fresh copy of the yuzu menu.</li>
+        <li><strong>30 s.</strong> The browser asks whether <code>"tea-1"</code> still matches. The server sends <code>200 OK</code> with barley tea and <code>"tea-2"</code>.</li>
+        <li><strong>60 s.</strong> The browser asks about <code>"tea-2"</code>. The server replies <code>304 Not Modified</code>. The browser keeps its barley menu.</li>
+    </ol>
+</figure>

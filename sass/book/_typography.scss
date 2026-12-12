@@ -94,7 +94,15 @@ h1, h2, h3, h4 {
     background: var(--color-bg-elevated);
     color: var(--color-heading);
     border: 1px solid var(--color-border);
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    th, td {
+      padding: .5rem .35rem;
+      overflow-wrap: anywhere;
+    }
   }
 
   kbd {

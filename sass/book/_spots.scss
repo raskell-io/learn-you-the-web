@@ -52,3 +52,128 @@
     }
   }
 }
+
+// The carriages and labels follow the same three-column reading order.
+.article__content .url-train {
+  max-width: 38rem;
+  margin: 1.5rem auto 2rem;
+  break-inside: avoid;
+
+  img { display: block; width: 100%; height: auto; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .25rem 0 0; }
+  dl > div { text-align: center; padding-inline: .15rem; }
+  dt { font-weight: 700; }
+  dt code { padding: 0; color: var(--color-heading); background: none; }
+  dd { margin: .2rem 0 0; font: .9rem/1.35 var(--font-reading); color: var(--color-text-secondary); }
+}
+
+[data-theme="dark"] .url-train img { background: #fbf7f0; border-radius: 12px; }
+
+.article__content .status-families {
+  margin-block: 1.5rem 2rem;
+  ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    margin: 0;
+    text-align: center;
+    line-height: 1.3;
+    break-inside: avoid;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+  a:focus-visible { outline: 2px solid var(--book-accent); outline-offset: 3px; }
+  img { display: block; width: 100%; max-width: 6rem; height: auto; margin: 0; }
+  code { color: var(--book-accent); }
+  strong { font-family: var(--font-display); text-decoration: underline; text-underline-offset: .18em; }
+  .status-families__meaning { font: .9rem/1.4 var(--font-reading); color: var(--color-text-secondary); }
+
+  @media (max-width: 610px) {
+    ul { grid-template-columns: 1fr; gap: 0; }
+    li {
+      position: relative;
+      text-align: left;
+      border-block-end: 1px solid var(--color-border);
+    }
+    a {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .15rem .6rem;
+      align-items: baseline;
+      padding: .7rem 0 .7rem 4.55rem;
+    }
+    img { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3.85rem; }
+    .status-families__meaning { grid-column: 1 / -1; }
+  }
+}
+[data-theme="dark"] .status-families img { background: #fbf7f0; border-radius: .6rem; }
+.article__content h2[id] { scroll-margin-top: 5rem; }
+
+.article__content .dns-name {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1.3rem;
+  margin: 1.65rem 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--color-border);
+  break-inside: avoid;
+  img { width: 100%; height: auto; display: block; margin: 0 auto; }
+  figcaption { text-align: start; }
+  fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+  legend { margin: 0 0 .6rem; padding: 0; font: .98rem/1.4 var(--font-reading); }
+  dl { margin: .8rem 0 0; }
+  dt { font-family: var(--font-display); font-weight: 650; }
+  dd { margin: .25rem 0 0; font: 1rem/1.45 var(--font-reading); }
+  dl > div + div { margin-top: .6rem; }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: .6rem;
+    img { width: min(45%, 10rem); }
+  }
+}
+
+.dns-name__labels {
+  display: flex;
+  align-items: stretch;
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  span {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: .35rem;
+    font: 600 clamp(.9rem, 3vw, 1.1rem)/1 var(--font-mono);
+    border-block-end: 2px solid var(--color-border);
+  }
+  input:checked + span { background: var(--book-accent-soft); color: var(--book-accent); border-color: currentColor; }
+  input:focus-visible + span { outline: 2px solid var(--book-accent); outline-offset: -2px; }
+}
+
+// Without selector support and on paper, show the entire lookup in reading order.
+@media screen {
+  @supports selector(:has(input:checked)) {
+    .dns-name dl > div { display: none; }
+    @each $stage in root, tld, domain, www {
+      .article__content .dns-name:has(input[value="#{$stage}"]:checked) [data-label="#{$stage}"] { display: block; margin-top: 0; }
+    }
+  }
+}
+
+@media print {
+  .article__content .dns-name fieldset { display: none; }
+}
+[data-theme="dark"] .dns-name img { background: #fbf7f0; border-radius: .7rem; }

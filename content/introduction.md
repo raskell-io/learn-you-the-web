@@ -9,6 +9,8 @@ kicker = "Before we begin"
 
 In March 1989, Tim Berners-Lee, a computer scientist at CERN, handed his boss a proposal called *Information Management: A Proposal*. His boss, Mike Sendall, read it and wrote three words across the top: "Vague but exciting". Then he let him build it anyway, which may be the best-value management decision ever made.
 
+{{ spot(src="assets/spots/introduction-proposal.png", alt="A coffee-stained proposal with “Vague but exciting” written across the top.", side="left", width=148) }}
+
 The problem Berners-Lee wanted to solve was not glamorous. CERN was full of brilliant people from dozens of countries, using every kind of computer ever sold, each with its own way of storing files. People joined a project, wrote things down, and left. Their notes stayed behind on machines nobody could find, in formats nobody could read. The laboratory was forgetting things faster than it learned them.
 
 ## The modest idea
@@ -16,6 +18,8 @@ The problem Berners-Lee wanted to solve was not glamorous. CERN was full of bril
 He didn't propose to replace everyone's computers or make them agree on a filing system. He proposed two small things.
 
 First, documents should be able to point at other documents, anywhere, with a link. Second, there should be a protocol so simple that any computer could implement it in an afternoon: one machine asks for a document by name, the other sends it back. The very first version of that protocol was a single line of text, `GET` followed by the document you wanted. The server replied with the document and hung up.
+
+{{ spot(src="assets/spots/introduction-next.png", alt="A worried NeXT cube wears a handwritten DO NOT sign.", side="right", width=172) }}
 
 By the end of 1990 the first web server was running on a NeXT computer in his office, with a handwritten label stuck to it: "This machine is a server. DO NOT POWER IT DOWN!!". In 1993 CERN put the software in the public domain. No licence fee, no permission needed, no company to ask. That turned out to matter more than anything technical. Anyone could run a server, anyone could write a browser, and so, within a few years, everyone did.
 

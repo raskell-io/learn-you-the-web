@@ -10,7 +10,7 @@ pre,
 
   // Code blocks stay dark in both themes, so unhighlighted text needs light ink
   code {
-    color: #c0c5ce;
+    color: #e9eddf;
     font-size: 0.85rem;
     padding-top: 2.75rem;
   }
@@ -36,3 +36,42 @@ pre[data-lang="CONSOLE"]::before { content: "terminal"; }
 pre[data-lang="text"]::before,
 pre[data-lang="TEXT"]::before,
 pre[data-lang="Plain Text"]::before { content: ""; }
+
+// The terminal stays dark in both page themes.
+pre .copy-button {
+  min-height: 1.75rem;
+  top: .12rem;
+  background: #232730;
+  color: #f3eadc;
+  border-color: #858b97;
+
+  &:hover, &:focus-visible { background: #353b48; color: #fff; }
+  &:focus-visible { outline: 2px solid #ffc09c; outline-offset: 1px; }
+  &.copied { background: #263529; color: #cfedba; border-color: #a8ca97; }
+}
+
+pre.language-sh .copy-button,
+pre.language-http .copy-button,
+pre:focus-within .copy-button { opacity: 1; }
+
+@media (hover: none) {
+  pre .copy-button { opacity: 1; }
+}
+
+// Pair each command with the output it produced, while keeping their text separately selectable.
+.article__content pre.language-sh:has(+ pre.language-console) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+.article__content pre.language-sh + pre.language-console {
+  margin-top: 0;
+  border-radius: 0 0 12px 12px;
+
+  &::before {
+    content: "Sample output";
+    padding-left: 1.25rem;
+    background: #242933;
+    color: #c5cbd1;
+  }
+}

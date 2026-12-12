@@ -5,8 +5,8 @@ sort_by = "weight"
 template = "cover.html"
 
 [extra]
-cover_image = "assets/mascots-beach.avif"
-cover_image_alt = "A tanuki with a backpack and a curly-maned shisa sit on a beach at sunset, surrounded by a small crowd of crabs."
+cover_image = "assets/spots/cover-get.png"
+cover_image_alt = "A tanuki presents a note marked “GET /” to Shisa, the guardian at the door. Two shore crabs lean in to read it."
 +++
 
 Every time you open a web page, one computer asks another for something, and the other one answers. That's the whole trick. Everything else (domain names, servers, proxies, padlocks, clouds) is armour bolted on over the years.

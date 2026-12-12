@@ -7,7 +7,7 @@ weight = 30
 chapter = 3
 +++
 
-Back in Chapter 1, before curl sent a single word of HTTP, it printed this:
+Back in [Chapter 1](@/asking-for-a-page.md#reading-the-wall), before curl sent a single word of HTTP, it printed this:
 
 ```console
 * Host example.com:80 was resolved.
@@ -27,8 +27,8 @@ When your computer wants to talk to another one, it needs that number. Humans ar
 {% try() %}
 Ask DNS a question yourself:
 
-```console
-$ dig example.com
+```sh
+dig example.com
 ```
 
 On Windows, use `nslookup example.com` or, in PowerShell, `Resolve-DnsName example.com`. Look for the **ANSWER SECTION**.
@@ -53,13 +53,15 @@ Below that: the question took 8 milliseconds, and it was answered by `8.8.8.8`. 
 
 In the 1970s, the internet's ancestor (ARPANET) solved the name problem the obvious way: a single text file called `HOSTS.TXT` listed every computer's name next to its address. One office, the Network Information Center at SRI in California, maintained it. If you added a machine, you contacted them, they updated the file, and everyone downloaded the new copy every so often.
 
+{{ spot(src="assets/spots/whats-in-a-name-hosts-register.png", alt="A crab in a visor tries to add one more host to a register that has already rolled onto the floor.", side="left", width=174) }}
+
 This worked beautifully for a few hundred computers and became a comedy for a few thousand. The file grew, copies went stale, two people would want the same name, and that one office became the bottleneck for the entire network. In 1983 Paul Mockapetris designed DNS to replace it, and the key idea was simple: *don't keep one big list; split it up and let everyone keep their own part.*
 
 The old file never fully went away, though. Your computer still has one.
 
 {% try() %}
-```console
-$ cat /etc/hosts
+```sh
+cat /etc/hosts
 ```
 
 On Windows it lives at `C:\Windows\System32\drivers\etc\hosts`. You'll probably see `localhost` mapped to `127.0.0.1`, which is your computer's name for itself. Your machine checks this file *before* asking DNS, which is why developers sometimes add lines to it to make a name point at their own laptop. (Editing it needs administrator rights, and it's a good way to confuse yourself next week. Look, don't touch, for now.)
@@ -69,13 +71,7 @@ On Windows it lives at `C:\Windows\System32\drivers\etc\hosts`. You'll probably 
 
 The trick that makes DNS scale is that names are a hierarchy, and you read them right to left.
 
-```text
-          www.example.com.
-                          └── the root (that invisible final dot)
-                      └────── .com: a "top-level domain"
-              └────────────── example: one name under .com
-          └────────────────── www: one name under example.com
-```
+{{ dns_name() }}
 
 Yes, there's a dot at the end. Every fully written domain name ends with one, standing for the **root** of the whole tree. Everyone leaves it off because it's always there, the way nobody bothers typing the full stop at the end of a text message.
 
@@ -87,9 +83,11 @@ Normally that whole walk down the tree happens for you, invisibly. But `dig` can
 
 First, ask a root server. There are thirteen root server names, `a.root-servers.net` through `m.root-servers.net`, and the first one lives at `198.41.0.4`:
 
-```console
-$ dig +norecurse @198.41.0.4 example.com
+```sh
+dig +norecurse @198.41.0.4 example.com
+```
 
+```console
 ;; AUTHORITY SECTION:
 com.			172800	IN	NS	l.gtld-servers.net.
 com.			172800	IN	NS	j.gtld-servers.net.
@@ -101,9 +99,11 @@ No answer section. The root doesn't know where `example.com` is and doesn't pret
 
 So we ask one of those (`a.gtld-servers.net` lives at `192.5.6.30`):
 
-```console
-$ dig +norecurse @192.5.6.30 example.com
+```sh
+dig +norecurse @192.5.6.30 example.com
+```
 
+```console
 ;; AUTHORITY SECTION:
 example.com.		172800	IN	NS	hera.ns.cloudflare.com.
 example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
@@ -111,9 +111,11 @@ example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
 
 Another referral, one level down: "`.com` doesn't know the address either, but `example.com` is handled by these two servers." So we ask one of those:
 
-```console
-$ dig +norecurse @hera.ns.cloudflare.com example.com
+```sh
+dig +norecurse @hera.ns.cloudflare.com example.com
+```
 
+```console
 ;; ANSWER SECTION:
 example.com.		300	IN	A	172.66.147.243
 example.com.		300	IN	A	104.20.23.154
@@ -149,10 +151,10 @@ An `A` record is the most common kind of DNS record, but a name can carry other 
 {% try() %}
 Ask for specific record types by putting the type after the name:
 
-```console
-$ dig +short example.com AAAA
-$ dig +short gmail.com MX
-$ dig +short example.com NS
+```sh
+dig +short example.com AAAA
+dig +short gmail.com MX
+dig +short example.com NS
 ```
 
 `+short` drops everything but the answer. Try your own favourite sites. Some have surprisingly chatty `TXT` records.
