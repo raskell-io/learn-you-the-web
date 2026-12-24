@@ -1,8 +1,12 @@
 <div align="center">
 
-<img src="static/assets/mascots-beach.png" alt="Learn You the Web mascots" width="600" />
+<p align="center">
+  <a href="https://learn-you-the-web.raskell.io">
+    <img src=".github/assets/banner.png" alt="Learn You the Web, a free book: How the web works, one piece at a time." width="100%">
+  </a>
+</p>
 
-<h1 align="center">Learn You the Web</h1>
+<img src="static/assets/mascots-beach.png" alt="Learn You the Web mascots" width="600" />
 
 <p align="center">
   <em>A friendly guide to how the web actually works.</em><br>
